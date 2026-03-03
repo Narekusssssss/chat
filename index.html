@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>TG MVP</title></head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>Nara chat</h2>
+    <div id="auth">
+        <input id="u" placeholder="Ваш Username">
+        <button onclick="reg()">Войти</button>
+    </div>
+    <hr>
+    <div id="box" style="height:300px; border:1px solid #ccc; overflow-y:scroll; margin-bottom:10px; padding:10px;"></div>
+    <input id="m" style="width:70%" placeholder="Сообщение...">
+    <button onclick="send()">Отправить</button>
+
+    <script>
+        let myId = null;
+        async function reg() {
+            let u = document.getElementById('u').value;
+            let r = await fetch('/register?username=' + u, {method:'POST'});
+            let j = await r.json(); 
+            myId = j.id; 
+            alert('Вы вошли как: ' + j.username + ' (ID: ' + myId + ')');
+        }
+        async function load() {
+            let r = await fetch('/messages'); 
+            let j = await r.json();
+            document.getElementById('box').innerHTML = j.map(m => `<div><b>ID ${m.sender_id}:</b> ${m.text}</div>`).join('');
+        }
+        async function send() {
+            let t = document.getElementById('m').value;
+            if(!myId) return alert('Сначала войдите!');
+            await fetch(`/messages?sender_id=${myId}&text=${t}`, {method:'POST'});
+            document.getElementById('m').value = '';
+            load();
+        }
+        setInterval(load, 2000); // Обновление каждые 2 секунды
+    </script>
+</body>
+</html>
